@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tagesplan</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Crect x='7' y='15' width='18' height='2.5' rx='1.2' fill='%23ef4444'/%3E%3Ccircle cx='8' cy='16.2' r='3' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Tagesplan</span>
+      </div>
+
+      <nav class="day-nav" aria-label="Tagesnavigation">
+        <button class="icon-btn" id="prevBtn" title="Vorheriger Tag (←)" aria-label="Vorheriger Tag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <button class="btn" id="todayBtn" title="Zu heute springen (T)">Heute</button>
+        <button class="icon-btn" id="nextBtn" title="Nächster Tag (→)" aria-label="Nächster Tag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+      </nav>
+
+      <div class="date-wrap">
+        <button class="date-btn" id="dateBtn" title="Datum wählen">
+          <span class="date-label" id="dateLabel"></span>
+          <span class="date-sub" id="dateSub"></span>
+        </button>
+        <input type="date" id="datePicker" class="date-picker" tabindex="-1" aria-label="Datum wählen" />
+      </div>
+
+      <div class="now-info" id="nowInfo" aria-live="polite"></div>
+
+      <div class="topbar-actions">
+        <button class="btn primary" id="addBtn" title="Neue Aktivität (N)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <span>Aktivität</span>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="Design wechseln" aria-label="Design wechseln"></button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main class="calendar" aria-label="Tageskalender">
+        <div class="scroller" id="scroller">
+          <div class="day-grid" id="grid">
+            <div class="gutter" id="gutter" aria-hidden="true"></div>
+            <div class="track" id="track">
+              <div class="past-shade" id="pastShade"></div>
+              <div class="slot-hover" id="slotHover" hidden></div>
+              <div class="drop-preview" id="dropPreview" hidden></div>
+            </div>
+            <div class="now-line" id="nowLine" hidden aria-hidden="true">
+              <span class="now-label" id="nowLabel"></span>
+              <span class="now-dot"></span>
+              <span class="now-bar"></span>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <aside class="sidebar" id="sidebar" aria-label="To-dos">
+        <div class="sidebar-head" id="sidebarHead">
+          <span class="sheet-grip" aria-hidden="true"></span>
+          <h2>To-dos</h2>
+          <span class="count" id="todoCount"></span>
+          <button class="icon-btn sheet-toggle" id="sheetToggle" aria-label="To-do-Panel umschalten" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+          </button>
+        </div>
+
+        <form class="todo-form" id="todoForm" autocomplete="off">
+          <input id="todoInput" type="text" maxlength="200" placeholder="Neue Aufgabe … (Enter)" aria-label="Neue Aufgabe" />
+        </form>
+
+        <ul class="todo-list" id="todoList"></ul>
+        <p class="todo-empty" id="todoEmpty">Noch keine Aufgaben. Tippe oben etwas ein und drücke Enter.</p>
+
+        <div class="sidebar-foot">
+          <label class="switch">
+            <input type="checkbox" id="hideDone" />
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span>Erledigte ausblenden</span>
+          </label>
+          <button class="link-btn" id="clearDone">Erledigte löschen</button>
+        </div>
+        <p class="hint">Tipp: Zieh eine Aufgabe am Griff <span class="grip-inline">⋮⋮</span> in den Kalender, um sie einzuplanen. Doppelklick auf den Text bearbeitet sie.</p>
+      </aside>
+    </div>
+  </div>
+
+  <dialog class="editor" id="editor" aria-labelledby="editorTitle">
+    <form id="editorForm" novalidate>
+      <h2 id="editorTitle">Neue Aktivität</h2>
+
+      <label class="field">
+        <span>Titel</span>
+        <input name="title" type="text" maxlength="120" required autocomplete="off" placeholder="z. B. Mathe lernen" />
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Datum</span>
+          <input name="date" type="date" required />
+        </label>
+        <label class="field">
+          <span>Start</span>
+          <input name="start" type="time" step="300" required />
+        </label>
+        <label class="field">
+          <span>Ende</span>
+          <input name="end" type="time" step="300" required />
+        </label>
+      </div>
+      <p class="duration-hint" id="durationHint"></p>
+
+      <fieldset class="field">
+        <legend>Farbe</legend>
+        <div class="swatches" id="swatches"></div>
+      </fieldset>
+
+      <label class="field">
+        <span>Notiz <em>(optional)</em></span>
+        <textarea name="note" rows="3" maxlength="1000" placeholder="Details, Raum, Material …"></textarea>
+      </label>
+
+      <p class="form-error" id="editorError" role="alert"></p>
+
+      <div class="editor-actions">
+        <button type="button" class="btn danger" id="deleteBtn">Löschen</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="cancelBtn">Abbrechen</button>
+        <button type="submit" class="btn primary">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "tagesplan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tageskalender mit Live-Zeitlinie und To-do-Seitenleiste (pures HTML/CSS/JS)",
+  "scripts": {
+    "start": "node serve.js",
+    "start:lan": "HOST=0.0.0.0 node serve.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
